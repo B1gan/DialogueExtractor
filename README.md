@@ -13,9 +13,7 @@
 
 **方式一：双击 `客服对话提取.exe`**（Windows，无需装环境）
 
-按提示选择输入文件（直接回车用随附的示例数据）和提取后端，工具会在 exe 同目录产出两份文件：
-- `<输入名>.extracted.json` — 结构化结果
-- `<输入名>.report.md` — 周报
+双击后会自动在浏览器打开一个本地页面（只监听 `127.0.0.1`，不对外开放）。把对话 JSON 文件拖进去，选择提取后端，页面会实时显示逐条解析进度；完成后直接在页面里看按客服归纳的异常对话和全部明细，并一键下载结构化 JSON 和周报 Markdown。关闭弹出的黑窗即可停止服务。
 
 **方式二：命令行**
 
@@ -121,7 +119,7 @@ python validate_accuracy.py
 ```
 extract.py            提取工具（CLI / mock 双后端，含校验和重试）
 report.py             周报生成
-app.py                exe 的交互入口
+server.py             本地网页版入口（拖拽上传 + 进度展示），打包成 exe
 schema.json           结构化字段定义（JSON Schema Draft-07）
 validate_accuracy.py  准确率验证
 gold_sample.json      人工标注基准（7 条）
