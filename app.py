@@ -1,161 +1,114 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""客服对话提取 —— 点开即用入口
+"""客服对话信息提取 —— 交互入口（打包成 exe 后双击即用）。
 
-双击 exe 后弹出一个菜单，不依赖任何环境就能看结果、跑校验、看 mock 演示；
-机器上装了已登录的 claude CLI 时，才提供"真实 LLM 重新提取"。
+让不熟悉命令行的人也能用：
+  1. 选一份对话 JSON 文件
+  2. 选后端（真实 LLM / 离线 mock）
+  3. 自动产出两份东西：结构化 JSON + 给主管直接读的周报 Markdown
 
-打包：pyinstaller --onefile --name 客服对话提取 --add-data "schema.json;." \
-      --add-data "task2_conversations.json;." --add-data "output.json;." \
-      --add-data "gold_sample.json;." app.py
+核心逻辑全部复用 extract.py / report.py，本文件只负责交互。
 """
 import json
-import os
-import shutil
 import sys
 from pathlib import Path
 
+import extract
+import report as report_mod
 
-def base_dir() -> Path:
-    """打包后资源被解到 _MEIPASS；源码运行时就是脚本目录。"""
-    if getattr(sys, "frozen", False):
-        return Path(sys._MEIPASS)  # type: ignore[attr-defined]
-    return Path(__file__).resolve().parent
-
-
-def out_dir() -> Path:
-    """写文件落到 exe 所在目录（而不是临时解包目录），方便用户找到。"""
-    if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
-    return Path(__file__).resolve().parent
+# 打包后资源解包到 _MEIPASS（临时目录）；产物则要落到 exe 旁边，用户才找得到
+HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+OUT_DIR = (Path(sys.executable).resolve().parent
+           if getattr(sys, "frozen", False)
+           else Path(__file__).resolve().parent)
 
 
-BASE = base_dir()
-OUT = out_dir()
+def ask(prompt, default=None):
+    s = input(prompt).strip()
+    return s or default
 
 
-def pause():
-    input("\n按回车返回菜单……")
-
-
-def view_output():
-    p = BASE / "output.json"
-    if not p.exists():
-        print("没找到 output.json")
-        return
-    data = json.loads(p.read_text(encoding="utf-8"))
-    print(f"\n共 {len(data)} 条对话的提取结果。预览前 3 条：\n")
-    for obj in data[:3]:
-        print(json.dumps(obj, ensure_ascii=False, indent=2))
-        print("-" * 50)
-    # 同时把结果复制到 exe 旁边，方便用户拿
-    dest = OUT / "output.json"
-    if dest.resolve() != p.resolve():
-        shutil.copy(p, dest)
-        print(f"完整结果已放到：{dest}")
-
-
-def run_validate():
-    """内置一份逐字段比对，避免依赖外部脚本。"""
-    out = json.loads((BASE / "output.json").read_text(encoding="utf-8"))
-    gold = json.loads((BASE / "gold_sample.json").read_text(encoding="utf-8"))["samples"]
-    by_id = {o["conversation_id"]: o for o in out}
-
-    total = agree = 0
-    diffs = []
-
-    def cmp(cid, field, exp, act):
-        nonlocal total, agree
-        total += 1
-        if exp == act:
-            agree += 1
-        else:
-            diffs.append((cid, field, exp, act))
-
-    for g in gold:
-        cid = g["conversation_id"]
-        o = by_id.get(cid)
-        if not o:
+def pick_input_file():
+    """让用户给出输入文件路径；直接回车则用随附的示例数据（若存在）。"""
+    sample = HERE / "task2_conversations.json"
+    while True:
+        hint = "（直接回车用随附示例 task2_conversations.json）" if sample.exists() else ""
+        raw = ask(f"\n请输入对话 JSON 文件路径{hint}：\n> ")
+        if not raw and sample.exists():
+            return sample
+        if not raw:
+            print("  ! 没有随附示例，必须提供一个文件路径。")
             continue
-        cmp(cid, "intents长度", len(g["intents"]), len(o["intents"]))
-        for i, gi in enumerate(g["intents"]):
-            if i < len(o["intents"]):
-                oi = o["intents"][i]
-                cmp(cid, f"intents[{i}].category", gi["category"], oi["category"])
-                cmp(cid, f"intents[{i}].status",
-                    gi["resolution_status"], oi["resolution_status"])
-        for f in ["overall_resolution_status", "user_sentiment", "is_complaint",
-                  "needs_followup", "churn_risk", "service_lapse",
-                  "transferred_to_human"]:
-            cmp(cid, f, g[f], o[f])
-        cmp(cid, "compensation_empty", g["compensation_empty"],
-            o["compensation"].strip() == "")
-
-    print("\n" + "=" * 50)
-    print(f"抽检 {len(gold)} 条；比对 {total} 个字段，一致 {agree} 个")
-    print(f"字段级一致率：{agree / total * 100:.1f}%")
-    print("=" * 50)
-    if diffs:
-        print("\n不一致明细（对话 / 字段 / 人工标注 / 模型）：")
-        for cid, field, exp, act in diffs:
-            print(f"  {cid:10} {field:28} 人工={exp!r:24} 模型={act!r}")
-        print("\n注：多数分歧为模型可辩护或更优的判断，详见 README 第四节。")
+        p = Path(raw.strip('"').strip("'"))
+        if p.exists():
+            return p
+        print(f"  ! 找不到文件：{p}")
 
 
-def run_extract():
-    if not shutil.which("claude"):
-        print("\n没检测到已登录的 claude CLI，无法做真实 LLM 提取。")
-        print("（提交物里的 output.json 已是真实 LLM 跑出来的结果，可直接用菜单 1 查看。）")
-        print("如需自己重跑：装好 Claude Code CLI 并登录后再选本项。")
-        return
-    print("\n检测到 claude CLI。真实提取每条约 20 秒，25 条约 10 分钟。")
-    if input("确认开始？(y/N) ").strip().lower() != "y":
-        return
-    # 复用 extract.py 的逻辑；源码运行时直接导入，打包时它也被一起冻结
+def pick_backend():
+    print("\n选择提取后端：")
+    print("  1) 真实 LLM（需本机已登录 claude CLI，逐条调用，较慢）")
+    print("  2) 离线 mock（不调模型，用规则桩，秒出，仅用于演示流程）")
+    choice = ask("请选择 (1/2，默认 2)：", "2")
+    return "cli" if choice == "1" else "mock"
+
+
+def run():
+    print("=" * 56)
+    print("        客服对话信息提取工具")
+    print("=" * 56)
+    print("把一份客服对话 JSON 提取成结构化数据，并生成一份给主管读的周报。")
+
+    in_path = pick_input_file()
+    backend = pick_backend()
+
     try:
-        import extract  # noqa
-    except Exception as e:  # noqa: BLE001
-        print(f"无法加载提取模块：{e}")
-        print("请在带源码的环境运行 `python extract.py`。")
+        conversations = json.loads(in_path.read_text(encoding="utf-8"))
+        extract.validate_input(conversations)
+    except SystemExit as e:
+        print(f"\n输入文件有问题：{e}")
         return
-    sys.argv = ["extract.py", "--out", str(OUT / "output_rerun.json")]
-    extract.main()
+    except Exception as e:  # noqa: BLE001
+        print(f"\n读取失败：{e}")
+        return
 
+    n = len(conversations)
+    # 产物落到 exe 旁边（而非临时解包目录），文件名带上输入名，避免互相覆盖
+    out_path = OUT_DIR / (in_path.stem + ".extracted.json")
+    rep_path = OUT_DIR / (in_path.stem + ".report.md")
 
-MENU = """
-====================================================
-        客服对话信息提取 —— 演示工具
-====================================================
-  1) 查看提取结果（25 条对话的结构化 JSON）
-  2) 跑准确率验证（抽检 7 条，逐字段比对）
-  3) 用真实 LLM 重新提取（需已登录的 claude CLI）
-  4) 退出
-----------------------------------------------------
-说明：1 和 2 不依赖任何环境，直接可看；
-      output.json 已是真实 LLM 的提取结果。
-====================================================
-"""
+    print(f"\n共 {n} 条对话，后端={backend}。开始提取……")
+    if backend == "cli":
+        print("（真实 LLM 逐条调用，约每条十几秒，请耐心等待）")
+
+    validator = extract.load_validator()
+    results, failures = [], []
+    for i, conv in enumerate(conversations, 1):
+        print(f"[{i}/{n}] {conv.get('id', '?')} ...", flush=True)
+        try:
+            results.append(extract.run_one(conv, backend, validator))
+        except Exception as e:  # noqa: BLE001
+            print(f"  ! 失败：{e}")
+            failures.append({"id": conv.get("id"), "error": str(e)})
+
+    out_path.write_text(json.dumps(results, ensure_ascii=False, indent=2),
+                        encoding="utf-8")
+    md = report_mod.build_report(results, source_name=in_path.name)
+    rep_path.write_text(md, encoding="utf-8")
+
+    print("\n" + "=" * 56)
+    print(f"完成：成功 {len(results)} 条，失败 {len(failures)} 条。")
+    print(f"  结构化结果（给系统/分析用）：{out_path}")
+    print(f"  周报（给主管直接读）        ：{rep_path}")
+    print("=" * 56)
 
 
 def main():
-    # Windows 控制台 UTF-8
     try:
-        sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
-    except Exception:  # noqa: BLE001
-        pass
-    while True:
-        print(MENU)
-        choice = input("请选择 (1-4)：").strip()
-        if choice == "1":
-            view_output(); pause()
-        elif choice == "2":
-            run_validate(); pause()
-        elif choice == "3":
-            run_extract(); pause()
-        elif choice == "4":
-            break
-        else:
-            print("无效选择"); pause()
+        run()
+    except (KeyboardInterrupt, EOFError):
+        print("\n已取消。")
+    input("\n按回车键退出……")
 
 
 if __name__ == "__main__":

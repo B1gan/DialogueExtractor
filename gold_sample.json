@@ -95,9 +95,9 @@
     },
     {
       "conversation_id": "conv_25",
-      "_why": "用户放弃+流失：转去别家买了",
+      "_why": "用户放弃+流失：没说出问题就转去别家买了",
       "intents": [
-        {"category": "商品咨询", "resolution_status": "abandoned"}
+        {"category": "其他", "resolution_status": "abandoned"}
       ],
       "overall_resolution_status": "abandoned",
       "user_sentiment": "negative",

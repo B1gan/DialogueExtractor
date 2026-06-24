@@ -6,8 +6,8 @@
     "intents": [
       {
         "category": "退款退货",
-        "summary": "蓝牙耳机左耳无声想退款",
-        "resolution": "已核实在质保期内，发起退款，退回原支付方式",
+        "summary": "蓝牙耳机左耳没声音想退款",
+        "resolution": "已核实在7天质保期内并发起退款，原路退回",
         "resolution_status": "resolved"
       }
     ],
@@ -28,7 +28,7 @@
       {
         "category": "物流配送",
         "summary": "快递显示已签收但本人未收到",
-        "resolution": "已建议排查代收点，待联系快递公司核实并24小时内回复",
+        "resolution": "已排查代收无果，待联系快递公司核实，承诺24小时内回复",
         "resolution_status": "pending"
       }
     ],
@@ -37,7 +37,7 @@
     "is_complaint": false,
     "needs_followup": true,
     "churn_risk": false,
-    "service_lapse": false,
+    "service_lapse": true,
     "transferred_to_human": false,
     "compensation": ""
   },
@@ -49,7 +49,7 @@
       {
         "category": "优惠券",
         "summary": "50元优惠券无法使用",
-        "resolution": "已说明满200元且限服装类的使用条件，告知再买12元以上服装即可用",
+        "resolution": "已说明满200元且限服装类的使用条件，告知凑单方式",
         "resolution_status": "resolved"
       }
     ],
@@ -70,7 +70,7 @@
       {
         "category": "账号安全",
         "summary": "收到异地登录短信，担心账号被盗",
-        "resolution": "已核实存在广州异地登录，建议改密码并开启二次验证",
+        "resolution": "已核实存在广州异地登录，指导修改密码并开启二次验证",
         "resolution_status": "resolved"
       }
     ],
@@ -90,8 +90,8 @@
     "intents": [
       {
         "category": "退款退货",
-        "summary": "收到手机壳破损且无人回复",
-        "resolution": "已申请免费补发新品并赠20元优惠券补偿",
+        "summary": "收到的手机壳是碎的",
+        "resolution": "已申请免费补发新品，并赠20元券补偿",
         "resolution_status": "resolved"
       }
     ],
@@ -102,7 +102,7 @@
     "churn_risk": false,
     "service_lapse": true,
     "transferred_to_human": false,
-    "compensation": "免费补发新品+20元优惠券"
+    "compensation": "免费补发手机壳，20元优惠券"
   },
   {
     "conversation_id": "conv_06",
@@ -111,13 +111,13 @@
     "intents": [
       {
         "category": "退款退货",
-        "summary": "查退货申请进度",
+        "summary": "咨询退货事宜",
         "resolution": "已审核通过，告知按退货地址寄回",
         "resolution_status": "resolved"
       },
       {
         "category": "物流配送",
-        "summary": "询问另一单快递是否送达",
+        "summary": "询问快递是否送达",
         "resolution": "已查到配送中，预计当天下午送达",
         "resolution_status": "resolved"
       }
@@ -138,8 +138,8 @@
     "intents": [
       {
         "category": "退款退货",
-        "summary": "想只退订单里的一件商品（蓝色杯子）",
-        "resolution": "已发起蓝色杯子的部分退货申请，告知1-3个工作日退款",
+        "summary": "订单内两件商品只退其中蓝色杯子",
+        "resolution": "已发起蓝色杯子单独退货申请，告知1-3个工作日退款",
         "resolution_status": "resolved"
       }
     ],
@@ -160,7 +160,7 @@
       {
         "category": "商品咨询",
         "summary": "询问充电宝能否带上飞机",
-        "resolution": "已说明74Wh符合民航规定可随身携带",
+        "resolution": "已告知额定能量约74Wh，可随身携带不能托运",
         "resolution_status": "resolved"
       }
     ],
@@ -180,8 +180,8 @@
     "intents": [
       {
         "category": "退款退货",
-        "summary": "询问质量问题退货运费由谁承担",
-        "resolution": "已告知质量问题运费由我方承担，发送退货地址和运费垫付说明",
+        "summary": "询问退货运费由谁承担",
+        "resolution": "已告知质量问题运费我方承担，提供退货地址和运费垫付说明",
         "resolution_status": "resolved"
       }
     ],
@@ -201,8 +201,8 @@
     "intents": [
       {
         "category": "闲聊无诉求",
-        "summary": "打招呼后表示再想想，未提出具体问题",
-        "resolution": "已表示随时待命，待用户想好后再咨询",
+        "summary": "仅打招呼，未提出具体问题",
+        "resolution": "已问候并表示随时待命",
         "resolution_status": "no_request"
       }
     ],
@@ -223,7 +223,7 @@
       {
         "category": "退款退货",
         "summary": "退款五天未到账，催问进度",
-        "resolution": "用手机号查到3月5日已处理，待银行1-2个工作日到账",
+        "resolution": "已用手机号查到退款3月5日已处理，告知银行处理中1-2个工作日到账",
         "resolution_status": "pending"
       }
     ],
@@ -243,8 +243,8 @@
     "intents": [
       {
         "category": "商品咨询",
-        "summary": "想对比两款推荐手机哪个更好",
-        "resolution": "已追问具体型号，因用户说不清未能提供对比",
+        "summary": "想比较两款手机哪个更好",
+        "resolution": "询问具体型号以便对比，用户未提供即放弃",
         "resolution_status": "abandoned"
       }
     ],
@@ -252,7 +252,7 @@
     "user_sentiment": "neutral",
     "is_complaint": false,
     "needs_followup": false,
-    "churn_risk": false,
+    "churn_risk": true,
     "service_lapse": false,
     "transferred_to_human": false,
     "compensation": ""
@@ -264,15 +264,15 @@
     "intents": [
       {
         "category": "换货",
-        "summary": "扫地机器人用两周故障，要求处理",
-        "resolution": "已确认质保期内并安排换新，待用户寄回旧机后48小时内发新机",
-        "resolution_status": "pending"
+        "summary": "扫地机器人用两周故障，要求换新",
+        "resolution": "已确认质保期内并安排换新，告知寄回旧机后48小时发新机",
+        "resolution_status": "resolved"
       }
     ],
-    "overall_resolution_status": "pending",
+    "overall_resolution_status": "resolved",
     "user_sentiment": "neutral",
     "is_complaint": true,
-    "needs_followup": true,
+    "needs_followup": false,
     "churn_risk": false,
     "service_lapse": true,
     "transferred_to_human": false,
@@ -285,8 +285,8 @@
     "intents": [
       {
         "category": "订单修改",
-        "summary": "搬家后想修改快递派送地址",
-        "resolution": "已确认包裹在转运中并提交改址申请，告知可能延迟1-2天",
+        "summary": "搬家后想改快递派送地址",
+        "resolution": "已查包裹在转运中并提交改址申请，告知可能延迟1-2天",
         "resolution_status": "resolved"
       }
     ],
@@ -306,8 +306,8 @@
     "intents": [
       {
         "category": "退款退货",
-        "summary": "退货上传照片时提示格式不对",
-        "resolution": "已告知支持JPG/PNG及截图方法，协助提交退货申请成功",
+        "summary": "退货上传照片提示格式不对",
+        "resolution": "已告知需JPG/PNG且HEIC可截图，照片上传成功并提交退货申请",
         "resolution_status": "resolved"
       }
     ],
@@ -327,13 +327,13 @@
     "intents": [
       {
         "category": "退款退货",
-        "summary": "退款申请一周仍无进展，要求处理",
-        "resolution": "已转接人工客服小李，待跟进订单D20240228-3341退款进度",
+        "summary": "退款申请一周无进展",
+        "resolution": "待转接人工小李跟进处理（订单DD20240228-3341）",
         "resolution_status": "pending"
       }
     ],
     "overall_resolution_status": "pending",
-    "user_sentiment": "negative",
+    "user_sentiment": "neutral",
     "is_complaint": true,
     "needs_followup": true,
     "churn_risk": false,
@@ -349,7 +349,7 @@
       {
         "category": "商品咨询",
         "summary": "询问黑色真皮双肩包何时补货",
-        "resolution": "已查到下周三补货，待到货后短信通知用户",
+        "resolution": "已查到预计下周三补货，待到货后短信通知",
         "resolution_status": "pending"
       }
     ],
@@ -369,15 +369,21 @@
     "intents": [
       {
         "category": "换货",
-        "summary": "两件衣服换尺码：T恤M换L、衬衫L换M",
-        "resolution": "已发起两件换货申请，告知寄回后发出新尺码",
-        "resolution_status": "resolved"
+        "summary": "白色T恤M号想换成L号",
+        "resolution": "已发起换货申请，待用户寄回原商品后发出新尺码",
+        "resolution_status": "pending"
+      },
+      {
+        "category": "换货",
+        "summary": "蓝色衬衫L号想换成M号",
+        "resolution": "已发起换货申请，待用户寄回原商品后发出新尺码",
+        "resolution_status": "pending"
       }
     ],
-    "overall_resolution_status": "resolved",
+    "overall_resolution_status": "pending",
     "user_sentiment": "neutral",
     "is_complaint": false,
-    "needs_followup": false,
+    "needs_followup": true,
     "churn_risk": false,
     "service_lapse": false,
     "transferred_to_human": false,
@@ -391,7 +397,7 @@
       {
         "category": "订单修改",
         "summary": "未发货订单想取消",
-        "resolution": "已取消订单，告知1-3个工作日退回原支付方式",
+        "resolution": "已取消订单，告知1-3工作日原路退款",
         "resolution_status": "resolved"
       }
     ],
@@ -411,25 +417,19 @@
     "intents": [
       {
         "category": "退款退货",
-        "summary": "连续两次收到坏商品要求退货",
-        "resolution": "已发起全额退款，承担退货运费，短信发退货地址",
+        "summary": "连续收到坏的商品，要求退货退款",
+        "resolution": "已发起全额退款，承担退货运费，退货地址短信发送",
         "resolution_status": "resolved"
-      },
-      {
-        "category": "投诉建议",
-        "summary": "质疑品控连续发出问题商品",
-        "resolution": "待品控部门跟进处理，已记录问题",
-        "resolution_status": "pending"
       }
     ],
-    "overall_resolution_status": "partially_resolved",
-    "user_sentiment": "neutral",
+    "overall_resolution_status": "resolved",
+    "user_sentiment": "negative",
     "is_complaint": true,
-    "needs_followup": true,
+    "needs_followup": false,
     "churn_risk": true,
     "service_lapse": true,
     "transferred_to_human": false,
-    "compensation": "50元无门槛优惠券+免退货运费"
+    "compensation": "50元无门槛优惠券、免退货运费"
   },
   {
     "conversation_id": "conv_21",
@@ -438,8 +438,8 @@
     "intents": [
       {
         "category": "商品咨询",
-        "summary": "询问面膜成分及烟酰胺浓度（敏感肌过敏顾虑）",
-        "resolution": "已告知成分及2%低浓度，建议小面积试用，待推荐不含烟酰胺的替代款",
+        "summary": "敏感肌咨询面膜成分及烟酰胺浓度",
+        "resolution": "已告知成分及2%低浓度，待推荐不含烟酰胺的替代面膜",
         "resolution_status": "pending"
       }
     ],
@@ -460,7 +460,7 @@
       {
         "category": "物流配送",
         "summary": "快递放错快递柜太远无法取件",
-        "resolution": "待联系快递公司重新派送上门，预计1-2天",
+        "resolution": "待联系快递公司重新派送至附近或送货上门，预计1-2天",
         "resolution_status": "pending"
       }
     ],
@@ -469,7 +469,7 @@
     "is_complaint": false,
     "needs_followup": true,
     "churn_risk": false,
-    "service_lapse": true,
+    "service_lapse": false,
     "transferred_to_human": false,
     "compensation": ""
   },
@@ -480,12 +480,12 @@
     "intents": [
       {
         "category": "投诉建议",
-        "summary": "建议增加下单前实物视频功能",
-        "resolution": "已记录建议并反馈给产品团队评估",
-        "resolution_status": "pending"
+        "summary": "建议增加下单前查看实物视频功能",
+        "resolution": "已记录并反馈产品团队评估",
+        "resolution_status": "resolved"
       }
     ],
-    "overall_resolution_status": "pending",
+    "overall_resolution_status": "resolved",
     "user_sentiment": "neutral",
     "is_complaint": false,
     "needs_followup": false,
@@ -501,8 +501,8 @@
     "intents": [
       {
         "category": "商品咨询",
-        "summary": "询问蓝牙耳机有没有黑色",
-        "resolution": "已告知有黑白两色且库存充足，询问是否下单",
+        "summary": "询问蓝牙耳机是否有黑色",
+        "resolution": "已告知有黑白两色且库存充足",
         "resolution_status": "resolved"
       }
     ],
@@ -521,9 +521,9 @@
     "agent_name": "小张",
     "intents": [
       {
-        "category": "其他",
-        "summary": "有一个简单问题但未说明内容",
-        "resolution": "待用户说明问题，用户因等待过久放弃，未提供服务",
+        "category": "闲聊无诉求",
+        "summary": "未说明具体问题即放弃咨询",
+        "resolution": "未及时响应，用户已转别处购买，未提出具体诉求",
         "resolution_status": "abandoned"
       }
     ],
