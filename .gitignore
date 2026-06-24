@@ -1,0 +1,10 @@
+# PyInstaller / Python 构建产物
+build/
+dist/
+*.spec
+__pycache__/
+*.pyc
+
+# 重跑产生的临时输出
+output_rerun.json
+output_mock.json

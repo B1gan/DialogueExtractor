@@ -1,0 +1,112 @@
+{
+  "_note": "人工标注的抽检基准（gold standard）。覆盖多诉求、转人工、情绪反转、闲聊、信息缺失、用户放弃等难点。每条逐字段标注，validate_accuracy.py 拿它和 output.json 逐字段比对。文本字段（summary/resolution）不参与自动比对（表述自由），自动比对只覆盖枚举/布尔/数组结构。",
+  "samples": [
+    {
+      "conversation_id": "conv_06",
+      "_why": "多诉求：退货+查快递，看数组是否拆成两个元素",
+      "intents": [
+        {"category": "退款退货", "resolution_status": "resolved"},
+        {"category": "物流配送", "resolution_status": "resolved"}
+      ],
+      "overall_resolution_status": "resolved",
+      "user_sentiment": "neutral",
+      "is_complaint": false,
+      "needs_followup": false,
+      "churn_risk": false,
+      "service_lapse": false,
+      "transferred_to_human": false,
+      "compensation_empty": true
+    },
+    {
+      "conversation_id": "conv_09",
+      "_why": "情绪反转+我方失误：智能客服答非所问，暴怒开场被安抚",
+      "intents": [
+        {"category": "退款退货", "resolution_status": "resolved"}
+      ],
+      "overall_resolution_status": "resolved",
+      "user_sentiment": "neutral",
+      "is_complaint": true,
+      "needs_followup": false,
+      "churn_risk": false,
+      "service_lapse": true,
+      "transferred_to_human": false,
+      "compensation_empty": true
+    },
+    {
+      "conversation_id": "conv_10",
+      "_why": "闲聊无诉求：打了招呼说想想就没下文",
+      "intents": [
+        {"category": "闲聊无诉求", "resolution_status": "no_request"}
+      ],
+      "overall_resolution_status": "no_request",
+      "user_sentiment": "neutral",
+      "is_complaint": false,
+      "needs_followup": false,
+      "churn_risk": false,
+      "service_lapse": false,
+      "transferred_to_human": false,
+      "compensation_empty": true
+    },
+    {
+      "conversation_id": "conv_16",
+      "_why": "转人工：看 transferred_to_human、pending、needs_followup",
+      "intents": [
+        {"category": "退款退货", "resolution_status": "pending"}
+      ],
+      "overall_resolution_status": "pending",
+      "user_sentiment": "negative",
+      "is_complaint": false,
+      "needs_followup": true,
+      "churn_risk": false,
+      "service_lapse": true,
+      "transferred_to_human": true,
+      "compensation_empty": true
+    },
+    {
+      "conversation_id": "conv_18",
+      "_why": "多诉求：换两件衣服，看是否拆成两个换货元素",
+      "intents": [
+        {"category": "换货", "resolution_status": "resolved"},
+        {"category": "换货", "resolution_status": "resolved"}
+      ],
+      "overall_resolution_status": "resolved",
+      "user_sentiment": "neutral",
+      "is_complaint": false,
+      "needs_followup": false,
+      "churn_risk": false,
+      "service_lapse": false,
+      "transferred_to_human": false,
+      "compensation_empty": true
+    },
+    {
+      "conversation_id": "conv_20",
+      "_why": "连续坏货：投诉+我方失误+流失倾向+补偿",
+      "intents": [
+        {"category": "退款退货", "resolution_status": "resolved"}
+      ],
+      "overall_resolution_status": "resolved",
+      "user_sentiment": "negative",
+      "is_complaint": true,
+      "needs_followup": false,
+      "churn_risk": true,
+      "service_lapse": true,
+      "transferred_to_human": false,
+      "compensation_empty": false
+    },
+    {
+      "conversation_id": "conv_25",
+      "_why": "用户放弃+流失：转去别家买了",
+      "intents": [
+        {"category": "商品咨询", "resolution_status": "abandoned"}
+      ],
+      "overall_resolution_status": "abandoned",
+      "user_sentiment": "negative",
+      "is_complaint": false,
+      "needs_followup": false,
+      "churn_risk": true,
+      "service_lapse": false,
+      "transferred_to_human": false,
+      "compensation_empty": true
+    }
+  ]
+}

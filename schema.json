@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "客服对话提取结果",
+  "description": "单条客服对话经 LLM 提取后的结构化结果。一个 JSON 对象对应一条对话。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "conversation_id",
+    "channel",
+    "agent_name",
+    "intents",
+    "overall_resolution_status",
+    "user_sentiment",
+    "is_complaint",
+    "needs_followup",
+    "churn_risk",
+    "service_lapse",
+    "transferred_to_human",
+    "compensation"
+  ],
+  "properties": {
+    "conversation_id": {
+      "type": "string",
+      "description": "原始对话 ID，直接透传，用于溯源。"
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["在线", "电话"],
+      "description": "对话渠道，直接透传。"
+    },
+    "agent_name": {
+      "type": "string",
+      "description": "客服姓名，直接透传，用于按客服维度统计。"
+    },
+    "intents": {
+      "type": "array",
+      "description": "用户在这通对话里提出的诉求列表。绝大多数对话只有一个诉求，数组长度为 1；少数一通对话里提了多件事（如又要退货又问快递），才会有多个元素。即便是闲聊或没有实际诉求，也至少有一个元素。",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "summary", "resolution", "resolution_status"],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "退款退货",
+              "物流配送",
+              "优惠券",
+              "账号安全",
+              "商品咨询",
+              "换货",
+              "订单修改",
+              "投诉建议",
+              "闲聊无诉求",
+              "其他"
+            ],
+            "description": "诉求类型。"
+          },
+          "summary": {
+            "type": "string",
+            "description": "一句话描述用户问的是什么，只说问题本身，不写处理过程。控制在 30 字以内。"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "客服为这个诉求做了什么。只写动作，不复述问题。已经办完的用'已…'，还没闭环、需要后续跟进的用'待…'。"
+          },
+          "resolution_status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "partially_resolved",
+              "pending",
+              "unresolved",
+              "abandoned",
+              "no_request"
+            ],
+            "description": "这个诉求的处理状态。"
+          }
+        }
+      }
+    },
+    "overall_resolution_status": {
+      "type": "string",
+      "enum": [
+        "resolved",
+        "partially_resolved",
+        "pending",
+        "unresolved",
+        "abandoned",
+        "no_request"
+      ],
+      "description": "整通对话的处理状态，由 intents 里各诉求的状态汇总而来，用于按对话算解决率。汇总规则见 README。"
+    },
+    "user_sentiment": {
+      "type": "string",
+      "enum": ["positive", "neutral", "negative", "very_negative"],
+      "description": "用户在对话结束时的情绪。看的是问题处理完之后用户的状态，不是开场时的情绪。"
+    },
+    "is_complaint": {
+      "type": "boolean",
+      "description": "用户是否在投诉或表达明确不满。注意和'提建议'区分。"
+    },
+    "needs_followup": {
+      "type": "boolean",
+      "description": "对话结束时是否还有没闭环、需要客服后续跟进的事。为 true 时，跟进内容写在对应诉求的 resolution 里（'待…'）。"
+    },
+    "churn_risk": {
+      "type": "boolean",
+      "description": "用户是否表现出流失倾向，比如放弃购买、转去别家买、或明确说对我们没信心。"
+    },
+    "service_lapse": {
+      "type": "boolean",
+      "description": "是不是我方先出了失误才导致这次对话，比如之前的消息没人回、智能客服答非所问、连续发出问题商品。和 is_complaint 独立：前者是客观上我们有错，后者是用户主观在投诉。"
+    },
+    "transferred_to_human": {
+      "type": "boolean",
+      "description": "对话中是否发生了转人工。"
+    },
+    "compensation": {
+      "type": "string",
+      "description": "本次给用户的补偿，如'20元优惠券'、'免退货运费'。没有补偿就留空字符串。"
+    }
+  }
+}
